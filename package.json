@@ -1,0 +1,47 @@
+{
+  "name": "write-obsidian-notes",
+  "version": "2.3.0",
+  "description": "Portable Agent Skill and Node.js CLI for safely writing structured notes to an Obsidian vault.",
+  "type": "module",
+  "bin": {
+    "write-obsidian-notes": "bin/write-obsidian-notes.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "agents/",
+    "references/",
+    "scripts/",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check bin/write-obsidian-notes.mjs && node --check scripts/discover-vault.mjs && node --check scripts/install-skill.mjs && node --check scripts/validate-note.mjs",
+    "prepack": "npm run check && npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PuYiNan/write-obsidian-notes.git"
+  },
+  "homepage": "https://github.com/PuYiNan/write-obsidian-notes#readme",
+  "bugs": {
+    "url": "https://github.com/PuYiNan/write-obsidian-notes/issues"
+  },
+  "keywords": [
+    "obsidian",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "pi-agent",
+    "notes"
+  ],
+  "author": "PuYiNan",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

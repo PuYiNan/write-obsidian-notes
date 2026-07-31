@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obsidian 笔记写作"
+  short_description: "安全创建、更新、整理和校验 Obsidian 笔记"
+  default_prompt: "Use $write-obsidian-notes to organize this material into the appropriate Obsidian note."

@@ -1,0 +1,83 @@
+# Vault conventions
+
+This is the compact operational snapshot of the vault's AI manual, version 2.3 dated 2026-08-01. Locate the live manual by `type: system-manual` plus `audience: ai`; never assume its absolute path, filename, or directory. Every path below is relative to the selected vault root.
+
+## Sources of truth
+
+| Content | Canonical location |
+|---|---|
+| Tasks | The project, meeting, knowledge, or life note where the task arose |
+| Task dashboard | `02-任务与计划/任务中心.md`; query-only, never copy tasks here |
+| Fitness | One `fitness-cycle` note per cycle; append workouts and measurements there |
+| Templates | Existing files in `99-模板` |
+| Human workflow | The unique manual with `type: system-manual` and `audience: human` |
+
+## Directory routing
+
+| Directory | Put here |
+|---|---|
+| `00-收集箱` | Ideas, raw captures, temporary excerpts, unclear items |
+| `01-每日笔记` | Daily focus, events, short summaries |
+| `02-任务与计划` | Task dashboard, personal goals, someday/maybe |
+| `03-工作项目` | Project home, requirements, designs, meetings, incidents, experiments |
+| `04-知识库` | Reusable concepts, methods, summaries, tutorials |
+| `05-生活` | Health, fitness cycles, life plans |
+| `06-复盘` | Weekly and periodic reviews |
+| `90-归档` | Finished material with no unresolved task |
+| `99-模板` | Template sources only; never real notes or live tasks |
+
+## Template routing and types
+
+| Scenario | Template | Expected `type` | Destination |
+|---|---|---|---|
+| Raw capture | `01-快速记录.md` | `inbox` | `00-收集箱` |
+| Daily note | `02-每日笔记.md` | `daily` | `01-每日笔记` |
+| Weekly review | `03-周复盘.md` | `weekly-review` | `06-复盘` |
+| Project home | `04-项目主页.md` | `project` | `03-工作项目` |
+| Requirement | `05-功能需求.md` | `requirement` | Project folder |
+| Technical design | `06-技术方案.md` | `technical-design` | Project folder |
+| Bug or incident | `07-Bug与故障排查.md` | `incident` | Project folder |
+| Debug experiment | `08-调试实验记录.md` | `experiment` | Project folder |
+| Meeting | `09-会议记录.md` | `meeting` | Project folder |
+| Reusable knowledge | `10-知识笔记.md` | `knowledge` | `04-知识库` |
+| Fitness cycle | `11-健身周期记录.md` | `fitness-cycle` | `05-生活/健身` |
+| Personal goal | `12-个人目标.md` | `goal` | `02-任务与计划` |
+
+Read the actual template instead of reconstructing its headings from this table.
+
+## Naming
+
+| Type | Filename pattern |
+|---|---|
+| Capture | `YYYY-MM-DD HHmm 简短主题.md` |
+| Daily | `YYYY-MM-DD.md` |
+| Weekly review | `YYYY-Www 周复盘.md` |
+| Project | `项目名-项目主页.md` |
+| Requirement | `需求-功能名称.md` |
+| Design | `方案-方案主题.md` |
+| Incident | `故障-YYYY-MM-DD-问题摘要.md` |
+| Experiment | `实验-YYYY-MM-DD-验证内容.md` |
+| Meeting | `会议-YYYY-MM-DD-主题.md` |
+| Fitness cycle | `日期范围 + 目标.md` |
+| Goal | `目标-结果.md` |
+
+For reliable syncing across Windows, macOS, and Linux, do not use `\ / : * ? " < > |`, control characters, a trailing space/period, or Windows-reserved basenames such as `CON`, `PRN`, `AUX`, `NUL`, `COM1`, and `LPT1`.
+
+## Frontmatter
+
+- Preserve `type`; indexes depend on it.
+- Use existing vocabulary for `status` instead of inventing synonyms.
+- Use `created: YYYY-MM-DD HH:mm`, event dates as `date: YYYY-MM-DD`, and real target dates as `target_date: YYYY-MM-DD`.
+- Leave unknown `project`, `area`, `target_date`, owner, and other values empty or mark them in prose as `待确认`.
+- Preserve tag list style and other unknown keys.
+
+## Task quadrants
+
+| Tag | Meaning |
+|---|---|
+| `#任务/Q1` | Important and urgent |
+| `#任务/Q2` | Important, not urgent |
+| `#任务/Q3` | Urgent, not important |
+| `#任务/Q4` | Neither important nor urgent |
+
+Use one quadrant only. Fitness tasks may additionally use `#领域/健身`. Never infer priority from tone alone.
