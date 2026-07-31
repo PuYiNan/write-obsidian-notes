@@ -7,12 +7,14 @@ import { pathToFileURL } from "node:url";
 const QUADRANT_RE = /#任务\/Q[1-4]/g;
 const TASK_RE = /^\s*- \[[ xX]\]\s+(.+)$/;
 const WIKILINK_RE = /!?\[\[([^\]]+)\]\]/g;
+const MARKDOWN_LINK_RE = /!?\[[^\]\n]*\]\(([^)\n]+)\)/g;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CREATED_RE = /^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?$/;
 const FRONTMATTER_KEY_RE = /^([A-Za-z_][A-Za-z0-9_-]*):(?:\s*(.*))?$/;
 const TEMPLATER_RE = /<%[\s\S]*?%>/;
 const ILLEGAL_FILENAME_RE = /[<>:"/\\|?*]/;
 const WINDOWS_RESERVED_RE = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$/i;
+const RAW_MACHINE_PATH_RE = /[A-Za-z]:[\\/][^\s<>"'）)]+|\\\\[^\\\s]+\\[^\s<>"'）)]+|~[\\/][^\s<>"'）)]+|\/(?:Users|home|Volumes|mnt|tmp|var|opt|etc)\/[^\s<>"'）)]+/g;
 
 function readUtf8(file) {
   const bytes = fs.readFileSync(file);
@@ -104,13 +106,98 @@ function buildNoteIndex(vault) {
   return { byName, byRelative };
 }
 
-function validateLinks(note, text, vault, warnings) {
+function markdownDestination(raw) {
+  const value = raw.trim();
+  if (value.startsWith("<")) {
+    const end = value.indexOf(">");
+    return end >= 0 ? value.slice(1, end).trim() : value.slice(1).trim();
+  }
+  return value.split(/\s+/, 1)[0];
+}
+
+function isMachineAbsolutePath(value) {
+  const target = value.trim();
+  return (
+    /^file:/i.test(target) ||
+    /^[A-Za-z]:[\\/]/.test(target) ||
+    /^\\\\/.test(target) ||
+    /^~[\\/]/.test(target) ||
+    /^\/(?!\/)/.test(target)
+  );
+}
+
+function isRemoteDestination(value) {
+  return /^[A-Za-z][A-Za-z0-9+.-]*:/.test(value) || /^\/\//.test(value);
+}
+
+function lineNumberAt(text, index) {
+  return text.slice(0, index).split(/\r?\n/).length;
+}
+
+function maskCodeExamples(text) {
+  let inFence = false;
+  return text.split(/\r?\n/).map((line) => {
+    if (/^\s*(?:```|~~~)/.test(line)) {
+      inFence = !inFence;
+      return " ".repeat(line.length);
+    }
+    if (inFence) return " ".repeat(line.length);
+    return line.replace(/`[^`]*`/g, (match) => " ".repeat(match.length));
+  }).join("\n");
+}
+
+function resolveLocalLink(note, vault, rawTarget) {
+  let target = rawTarget.split("#", 1)[0].split("?", 1)[0];
+  if (!target) return true;
+  try {
+    target = decodeURIComponent(target);
+  } catch {
+    // Keep the original target so malformed encoding becomes an unresolved-link warning.
+  }
+  const nativeTarget = target.replace(/[\\/]/g, path.sep);
+  const candidates = [path.resolve(path.dirname(note), nativeTarget)];
+  if (vault) candidates.push(path.resolve(vault, nativeTarget));
+  return candidates.some((candidate) => fs.existsSync(candidate));
+}
+
+function validatePortableReferences(note, text, vault, errors, warnings) {
+  for (const match of text.matchAll(MARKDOWN_LINK_RE)) {
+    const target = markdownDestination(match[1]);
+    if (!target || target.startsWith("#")) continue;
+    const line = lineNumberAt(text, match.index);
+    if (isMachineAbsolutePath(target)) {
+      errors.push(`line ${line} has a non-portable absolute Markdown link: ${target}`);
+      continue;
+    }
+    if (!isRemoteDestination(target) && !resolveLocalLink(note, vault, target)) {
+      warnings.push(`line ${line} has an unresolved Markdown link: ${target}`);
+    }
+  }
+
+  for (const [index, line] of text.split(/\r?\n/).entries()) {
+    const prose = line
+      .replace(MARKDOWN_LINK_RE, "")
+      .replace(WIKILINK_RE, "")
+      .replace(/`[^`]*`/g, "")
+      .replace(/\b[A-Za-z][A-Za-z0-9+.-]*:\/\/\S+/g, "");
+    const matches = [...prose.matchAll(RAW_MACHINE_PATH_RE)];
+    if (matches.length) {
+      warnings.push(`line ${index + 1} contains a machine-local absolute path in prose: ${matches[0][0]}`);
+    }
+  }
+}
+
+function validateLinks(note, text, vault, errors, warnings) {
   if (!vault) return;
   const { byName, byRelative } = buildNoteIndex(vault);
   for (const match of text.matchAll(WIKILINK_RE)) {
     const raw = match[1];
     const target = raw.split("|", 1)[0].split("#", 1)[0].split("^", 1)[0].trim();
     if (!target || /^[a-z]+:\/\//i.test(target)) continue;
+    if (isMachineAbsolutePath(target)) {
+      errors.push(`line ${lineNumberAt(text, match.index)} has a non-portable absolute wikilink: [[${raw}]]`);
+      continue;
+    }
     const normalized = target.replace(/\\/g, "/");
     const candidates = normalized.toLowerCase().endsWith(".md") ? [normalized] : [normalized, `${normalized}.md`];
     if (candidates.some((candidate) => byRelative.has(candidate.toLowerCase()))) continue;
@@ -140,7 +227,8 @@ export function validateNote(rawNote, rawVault = null) {
   if (WINDOWS_RESERVED_RE.test(basename)) errors.push("filename uses a Windows-reserved basename and is unsafe for cross-platform sync");
   parseFrontmatter(text, errors, warnings);
   const isTemplate = note.split(path.sep).includes("99-模板");
-  if (TEMPLATER_RE.test(text) && !isTemplate) errors.push("unresolved Templater expression outside 99-模板");
+  const proseText = maskCodeExamples(text);
+  if (TEMPLATER_RE.test(proseText) && !isTemplate) errors.push("unresolved Templater expression outside 99-模板");
   const taskTexts = [];
   for (const [index, line] of text.split(/\r?\n/).entries()) {
     const match = line.match(TASK_RE);
@@ -153,7 +241,8 @@ export function validateNote(rawNote, rawVault = null) {
   for (const task of taskTexts) counts.set(task, (counts.get(task) || 0) + 1);
   const duplicates = [...counts.values()].filter((count) => count > 1).length;
   if (duplicates) warnings.push(`contains ${duplicates} duplicated task text(s)`);
-  validateLinks(note, text, vault, warnings);
+  validatePortableReferences(note, proseText, vault, errors, warnings);
+  validateLinks(note, proseText, vault, errors, warnings);
   return { note, errors, warnings };
 }
 

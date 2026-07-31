@@ -1,6 +1,6 @@
 # Vault conventions
 
-This is the compact operational snapshot of the vault's AI manual, version 2.3 dated 2026-08-01. Locate the live manual by `type: system-manual` plus `audience: ai`; never assume its absolute path, filename, or directory. Every path below is relative to the selected vault root.
+This is the compact operational snapshot of the vault's AI manual, version 2.4 dated 2026-08-01. Locate the live manual by `type: system-manual` plus `audience: ai`; never assume its absolute path, filename, or directory. Every path below is relative to the selected vault root.
 
 ## Sources of truth
 
@@ -24,7 +24,16 @@ This is the compact operational snapshot of the vault's AI manual, version 2.3 d
 | `05-生活` | Health, fitness cycles, life plans |
 | `06-复盘` | Weekly and periodic reviews |
 | `90-归档` | Finished material with no unresolved task |
+| `98-附件` | Synchronized reference files organized by project or topic |
 | `99-模板` | Template sources only; never real notes or live tasks |
+
+## Portable references
+
+- Use vault-relative links for notes and synchronized attachments; never use a machine-local absolute path as a durable link.
+- Put safe, reasonably sized reference files in `98-附件/<topic>/` only after confirming that synchronization is allowed.
+- Prefer a repository URL plus an exact commit, tag, or release for code and versioned artifacts.
+- For files that cannot be synchronized, keep a sufficient summary plus filename, source system, purpose, and checksum when available; label the material `仅本机可用` or `未同步`.
+- Preserve absolute paths when they are part of commands, logs, or configuration examples rather than references.
 
 ## Template routing and types
 

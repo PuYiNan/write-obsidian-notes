@@ -17,7 +17,7 @@ Operate an Obsidian Markdown vault safely and consistently. Use the current agen
    - If still unresolved, run `scripts/discover-vault.mjs` from this skill. It checks optional `OBSIDIAN_VAULT`/`OBSIDIAN_VAULT_PATH` variables and Obsidian's local vault registry on Windows, macOS, and Linux.
    - If multiple vaults remain plausible, ask which one to use.
 4. Follow higher-level agent/tool policy and the user's current request first, then this skill, then the target note/template conventions.
-5. Within the selected vault, locate the unique Markdown file whose frontmatter contains `type: system-manual` and `audience: ai`; never assume its filename or directory. This skill embeds manual version `2.3` dated `2026-08-01`. Read the full live manual only when its version differs, the task changes system rules/templates, or a conflict appears. If no such manual exists, use the bundled references and report that live vault rules were unavailable.
+5. Within the selected vault, locate the unique Markdown file whose frontmatter contains `type: system-manual` and `audience: ai`; never assume its filename or directory. This skill embeds manual version `2.4` dated `2026-08-01`. Read the full live manual only when its version differs, the task changes system rules/templates, or a conflict appears. If no such manual exists, use the bundled references and report that live vault rules were unavailable.
 
 Treat every path in this skill and its references as relative to the selected vault unless it is explicitly labeled `<skill-dir>`. Never assume a drive letter, home directory, username, operating system, or installation location.
 
@@ -33,13 +33,14 @@ Treat every path in this skill and its references as relative to the selected va
 2. Preserve the factual meaning of user text. Separate facts, quotations, inferences, proposals, and unresolved questions.
 3. Preserve unknown frontmatter fields, existing `type`, useful links, source URLs, units, timestamps, and original evidence.
 4. Never store passwords, API keys, tokens, recovery codes, or other secrets in ordinary notes.
-5. Require explicit user authorization before:
+5. Never use a machine-local absolute path as a durable reference. Keep command and configuration examples intact, but make reference files portable as described below.
+6. Require explicit user authorization before:
    - deleting a file or substantial original content;
    - renaming/moving, merging, or archiving existing notes;
    - batch-changing old notes;
    - changing `type` or a task quadrant;
    - publishing or exposing private content.
-6. Do not infer authorization for a destructive action from a general cleanup request.
+7. Do not infer authorization for a destructive action from a general cleanup request.
 
 ## Execute the write workflow
 
@@ -81,6 +82,11 @@ Treat every path in this skill and its references as relative to the selected va
 - Before renaming or moving a note, search the vault for inbound links and update them in the same authorized operation.
 - Avoid ambiguous basename links when two notes share a filename; use a vault-relative path.
 - Link to the canonical note instead of duplicating its maintained facts.
+- Distinguish executable path examples from references. Paths inside commands, logs, and configuration examples may remain absolute when that is part of the evidence.
+- For a durable reference file that is safe and reasonably sized, ask before copying it into `98-附件/<topic>/`, then use a vault-relative wikilink or Markdown link. Never silently sync private, secret-bearing, licensed, or large files.
+- For code and versioned artifacts, prefer a stable repository URL plus a commit, tag, release, or artifact identifier over a checkout path.
+- If a file cannot be synchronized, preserve the essential facts in the note and record its filename, source device or system, content description, and checksum when available. Label it `仅本机可用` or `未同步`; do not present its path as a working cross-device link.
+- Never create Markdown links, wikilinks, or `file:` URIs whose target is a drive-letter path, UNC path, home-relative path, or operating-system absolute path.
 
 ### 6. Validate
 
@@ -92,6 +98,7 @@ Treat every path in this skill and its references as relative to the selected va
 - The scripts use only built-in Node.js modules and install no runtime dependencies. If Node.js is unavailable, perform equivalent checks with native agent tools instead of blocking the note operation.
 - Resolve validator errors before completion. Review warnings and either fix them or report why they are acceptable.
 - For broad or structural edits, also search for duplicate filenames, unresolved links, duplicate tasks, and unprocessed Templater expressions.
+- Treat validator errors for absolute local links as blocking. Review warnings for bare local paths and either convert the reference, label it as intentionally local evidence, or confirm that it is only a command/configuration example.
 
 ## Enforce task integrity
 

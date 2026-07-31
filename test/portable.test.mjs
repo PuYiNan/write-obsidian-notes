@@ -48,6 +48,59 @@ test("validates good notes and rejects unsafe task/template content", () => {
   }
 });
 
+test("rejects machine-local links but permits absolute paths inside command examples", () => {
+  const root = tempRoot();
+  try {
+    fs.mkdirSync(path.join(root, ".obsidian"), { recursive: true });
+    fs.mkdirSync(path.join(root, "98-附件"), { recursive: true });
+    fs.writeFileSync(path.join(root, "98-附件", "report.json"), "{}\n", "utf8");
+    const note = path.join(root, "portable-links.md");
+    fs.writeFileSync(note, `---
+type: knowledge
+---
+
+- [库内报告](98-附件/report.json)
+- [网站](https://example.com/reference)
+- [本机报告](C:\\Users\\Example\\report.json)
+- [文件 URI](file:///C:/Users/Example/report.json)
+- [[D:\\Private\\source.pdf]]
+- 原电脑位置（不可移植）：C:\\Users\\Example\\source.pdf
+- Templater 示例：\`<% tp.file.title %>\`
+
+~~~powershell
+New-Item -Path C:\\Services\\Forgejo
+cat /etc/hosts
+~~~
+
+~~~markdown
+[绝对路径示例](C:\\Example\\file.txt)
+[[D:\\Example\\file.txt]]
+~~~
+`, "utf8");
+    const result = validateNote(note, root);
+    assert.equal(result.errors.length, 3);
+    assert.match(result.errors.join("\n"), /absolute Markdown link/);
+    assert.match(result.errors.join("\n"), /absolute wikilink/);
+    assert.equal(result.warnings.filter((message) => /machine-local absolute path/.test(message)).length, 1);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("warns when a vault-relative Markdown attachment is missing", () => {
+  const root = tempRoot();
+  try {
+    fs.mkdirSync(path.join(root, ".obsidian"), { recursive: true });
+    const note = path.join(root, "missing-attachment.md");
+    fs.writeFileSync(note, "---\ntype: knowledge\n---\n\n[报告](98-附件/missing.json)\n", "utf8");
+    const result = validateNote(note, root);
+    assert.deepEqual(result.errors, []);
+    assert.match(result.warnings.join("\n"), /unresolved Markdown link/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("installs the skill into a single project for all three agents", () => {
   const root = tempRoot();
   try {
