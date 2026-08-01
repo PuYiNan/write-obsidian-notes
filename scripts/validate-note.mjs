@@ -35,7 +35,7 @@ function findVault(note) {
   }
 }
 
-function parseFrontmatter(text, errors, warnings) {
+function parseFrontmatter(text, errors, warnings, { allowTemplater = false } = {}) {
   if (!text.startsWith("---\n") && !text.startsWith("---\r\n")) {
     warnings.push("missing YAML frontmatter");
     return {};
@@ -61,9 +61,11 @@ function parseFrontmatter(text, errors, warnings) {
   if (duplicateKeys.length) errors.push(`duplicate frontmatter keys: ${duplicateKeys.join(", ")}`);
   if (!values.type) warnings.push("frontmatter has no non-empty type");
   for (const key of ["date", "target_date"]) {
-    if (values[key] && !DATE_RE.test(values[key])) warnings.push(`${key} is not YYYY-MM-DD: ${values[key]}`);
+    const isTemplateExpression = allowTemplater && TEMPLATER_RE.test(values[key] || "");
+    if (values[key] && !isTemplateExpression && !DATE_RE.test(values[key])) warnings.push(`${key} is not YYYY-MM-DD: ${values[key]}`);
   }
-  if (values.created && !CREATED_RE.test(values.created)) {
+  const createdIsTemplateExpression = allowTemplater && TEMPLATER_RE.test(values.created || "");
+  if (values.created && !createdIsTemplateExpression && !CREATED_RE.test(values.created)) {
     warnings.push(`created is not YYYY-MM-DD or YYYY-MM-DD HH:mm: ${values.created}`);
   }
   return values;
@@ -225,8 +227,8 @@ export function validateNote(rawNote, rawVault = null) {
   if (ILLEGAL_FILENAME_RE.test(basename)) errors.push("filename contains a cross-platform-unsafe character");
   if (basename.endsWith(" ") || basename.endsWith(".")) errors.push("filename ends with a space or period and is unsafe for cross-platform sync");
   if (WINDOWS_RESERVED_RE.test(basename)) errors.push("filename uses a Windows-reserved basename and is unsafe for cross-platform sync");
-  parseFrontmatter(text, errors, warnings);
   const isTemplate = note.split(path.sep).includes("99-模板");
+  parseFrontmatter(text, errors, warnings, { allowTemplater: isTemplate });
   const proseText = maskCodeExamples(text);
   if (TEMPLATER_RE.test(proseText) && !isTemplate) errors.push("unresolved Templater expression outside 99-模板");
   const taskTexts = [];

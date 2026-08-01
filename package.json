@@ -1,6 +1,6 @@
 {
   "name": "write-obsidian-notes",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Portable Agent Skill and Node.js CLI for safely writing structured notes to an Obsidian vault.",
   "type": "module",
   "bin": {

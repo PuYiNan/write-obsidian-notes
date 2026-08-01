@@ -48,6 +48,28 @@ test("validates good notes and rejects unsafe task/template content", () => {
   }
 });
 
+test("accepts Templater date expressions only inside the template directory", () => {
+  const root = tempRoot();
+  try {
+    fs.mkdirSync(path.join(root, ".obsidian"), { recursive: true });
+    fs.mkdirSync(path.join(root, "99-模板"), { recursive: true });
+    const template = path.join(root, "99-模板", "daily.md");
+    const normal = path.join(root, "normal.md");
+    const content = "---\ntype: daily\ndate: <% tp.date.now(\"YYYY-MM-DD\") %>\ncreated: <% tp.date.now(\"YYYY-MM-DD HH:mm\") %>\n---\n\n# <% tp.file.title %>\n";
+    fs.writeFileSync(template, content, "utf8");
+    fs.writeFileSync(normal, content, "utf8");
+    const templateResult = validateNote(template, root);
+    assert.deepEqual(templateResult.errors, []);
+    assert.equal(templateResult.warnings.some((message) => /date is not|created is not/.test(message)), false);
+    const normalResult = validateNote(normal, root);
+    assert.match(normalResult.warnings.join("\n"), /date is not YYYY-MM-DD/);
+    assert.match(normalResult.warnings.join("\n"), /created is not YYYY-MM-DD/);
+    assert.match(normalResult.errors.join("\n"), /unresolved Templater expression/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("rejects machine-local links but permits absolute paths inside command examples", () => {
   const root = tempRoot();
   try {
