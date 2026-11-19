@@ -1,6 +1,6 @@
 # Vault conventions
 
-This is the compact operational snapshot of the vault's AI manual, version 2.4 dated 2026-08-01. Locate the live manual by `type: system-manual` plus `audience: ai`; never assume its absolute path, filename, or directory. Every path below is relative to the selected vault root.
+This is the compact operational snapshot of the vault's AI manual, version 2.5 dated 2026-11-19. Locate the live manual by `type: system-manual` plus `audience: ai`; never assume its absolute path, filename, or directory. Every path below is relative to the selected vault root.
 
 ## Sources of truth
 
@@ -12,6 +12,28 @@ This is the compact operational snapshot of the vault's AI manual, version 2.4 d
 | Templates | Existing files in `99-模板` |
 | Human workflow | The unique manual with `type: system-manual` and `audience: human` |
 
+## Long-running work
+
+A project-shaped or multi-session task is not finished when its first note is written. The project home is a live record, not an opening snapshot.
+
+| Field or section | Meaning | Canonical location |
+|---|---|---|
+| `progress` | Current stage, one line | Project home |
+| `next_milestone` | Next concrete milestone; empty or `待确认` when unknown | Project home |
+| `blocker` | Current blocking issue; empty when none | Project home |
+| `last_reviewed` | Date the note was last checked against reality | Project home |
+| `## 里程碑` row | Milestone status and output | Project home |
+| `## 决策记录` | One row per decision: date, decision, reason | Project home |
+| `## 下一步任务` | Real next actions | Project home |
+| Process detail | Chronology, logs, raw evidence, experiment results | Requirement, design, incident, experiment note |
+
+Rules:
+
+- Write back at real events — milestone start/finish/block/abandon, decision or reversal, scope change, failed attempt, reusable finding, new or obsolete action. Not on a timer, not once per command.
+- `last_reviewed` changes only when the note was actually checked against reality; never set it for a cosmetic edit.
+- Never fabricate `progress`, `status`, `quadrant`, or `target_date`. Propose the value with evidence and let the user confirm.
+- Keep one canonical copy of each fact: the project home links to the detail note instead of restating its maintained content.
+- Before resuming long work and again before closing it, list live notes with `node "<skill-dir>/scripts/active-notes.mjs" --vault "<vault-root>" --stale 3` and report stale or incomplete ones.
 ## Directory routing
 
 | Directory | Put here |

@@ -15,6 +15,10 @@ Read only the section matching the requested operation. Always read the actual t
 - Keep requirements focused on user problem, goals/non-goals, boundaries, and verifiable acceptance criteria.
 - Label invented examples as examples. Do not present proposed acceptance criteria as confirmed facts.
 - Create tasks only for explicit next actions.
+- Keep the project home alive: refresh `progress`, `next_milestone`, `blocker`, and `last_reviewed` at every real event, append a decision row when a decision is made or reversed, and retire next actions that are obsolete.
+- Put process detail in the requirement, design, incident, or experiment note and link it from the project home instead of restating it there.
+- When resuming a project after a gap, read the milestone table and the last decision rows first; treat `待确认` items as open questions, not as facts to reuse.
+- Reflect a status change from a child note back onto the project home in the same operation; do not leave the home describing an earlier stage.
 
 ## Technical design
 

@@ -1,6 +1,6 @@
 {
   "name": "write-obsidian-notes",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "Portable Agent Skill and Node.js CLI for safely writing structured notes to an Obsidian vault.",
   "type": "module",
   "bin": {
@@ -17,7 +17,7 @@
   ],
   "scripts": {
     "test": "node --test",
-    "check": "node --check bin/write-obsidian-notes.mjs && node --check scripts/discover-vault.mjs && node --check scripts/install-skill.mjs && node --check scripts/validate-note.mjs",
+    "check": "node --check bin/write-obsidian-notes.mjs && node --check scripts/active-notes.mjs && node --check scripts/discover-vault.mjs && node --check scripts/install-skill.mjs && node --check scripts/validate-note.mjs",
     "prepack": "npm run check && npm test"
   },
   "engines": {
